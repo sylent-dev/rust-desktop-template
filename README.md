@@ -13,8 +13,9 @@ Template for Rust desktop applications (egui and eframe), with the project conve
 | `CLAUDE.md` | Rules for Claude Code: communication, naming, language, specifications and roadmap, interface design, lessons, Git workflow, commit messages, code review, checks, releases. |
 | `.claude/agents/code-reviewer.md` | Subagent that reviews a branch before its pull request and writes its notes, in French, to `outputs/`. |
 | `.claude/agents/security-auditor.md` | Subagent that audits the security of the whole repository before a release and writes its findings, in French, to `outputs/`. |
-| `.claude/agents/dependency-reviewer.md` | Subagent that reviews the open Dependabot pull requests and tells, in French, which to merge or set aside, with their links and the comments to post. |
 | `~/.claude/skills/` (not in the repository) | The shared skills used here (`excalidraw-structures`, `excalidraw-wireframes`, `html-mockups`, `mockup-screenshots`, `mockup-decisions`, `egui-screenshots`, `hand-test-guides`, `refactoring-pass`, `tidy-io-folders`), from [sylent-dev/claude-skills](https://github.com/sylent-dev/claude-skills), installed once per computer (see its README). |
+| `~/.claude/agents/` (not in the repository) | The shared review agents from the same repository: `dependency-reviewer` reviews the open Dependabot pull requests and tells, in French, which to merge or set aside, with their links and the comments to post. |
+| `docs/agents.md` | The facts of the project that the shared review agents read (the stack, the manifests, the CI, the versions that move together), to fill in for each new project. |
 | `specs.md` | Skeleton of the specifications: what the application does. |
 | `roadmap.md`, `backlog.md` | Skeletons of the roadmap (the size of the project, the model recommended for each step, and the steps chosen, one pull request per step, kept short since it is read at every session, with the steps the previous projects taught: a quality review area by area and the first release, a donation method, two retrospectives, the polish) and of the backlog (polish, edge cases, features, large works, waiting on others). |
 | `src/` | A window drawn with egui: one text translated, the language of the system or the one chosen, and a setting of the window level; `src/i18n.rs` (Fluent), `src/settings.rs` (TOML, saved atomically by `src/files.rs`). |
@@ -52,7 +53,7 @@ Template for Rust desktop applications (egui and eframe), with the project conve
    gh repo edit --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --delete-branch-on-merge
    ```
 
-7. With Claude Code, follow [process.md](process.md): size the project, write `specs.md`, then split it into steps in `roadmap.md`, and confirm the choices of `docs/technical-choices.md`.
+7. With Claude Code, follow [process.md](process.md): size the project, write `specs.md`, then split it into steps in `roadmap.md`, and confirm the choices of `docs/technical-choices.md`; fill in the placeholders of `docs/agents.md` as the facts become known.
 
 ## Requirements
 
