@@ -28,7 +28,6 @@
 - Exception: the translations of the user interface, if the project has any. Only the translated strings and their comments are in the other language; the code stays in English.
 - If the user interface is translated, its texts are never hard-coded: each message goes into the translation file of every language (English is the reference), read with the library chosen in `docs/technical-choices.md`.
 - Exception: the code review notes in `outputs/` are written in French.
-- Exception: the test guides in `docs/tests/` may be written in French, the language of the testers.
 
 ## Specifications and roadmap
 
@@ -46,7 +45,7 @@
 - When an idea, a small touch or an edge case comes up that is not part of the current step, add it to `backlog.md` (process.md, The backlog), with its kind, what it depends on and the date, rather than keeping it only in the memory. Read `backlog.md` only when the next work is chosen: when no step is left in `roadmap.md`, or at the end of a cycle, propose the next items to the owner with their cost and dependencies.
 - Read `specs.md` by section: list its headings first (`grep -n '^#' specs.md`), then read only the sections the step needs.
 - When the pull request of a step (or of a sub-step) is merged, tell the owner that the step is done and remind them to start a new session for the next step by typing `/clear` (give them the command): a fresh session costs far fewer tokens, and `roadmap.md` and the memory hold what is needed to resume.
-- Claude Code's note of the state of the session, in its memory, holds the current state only (where the work stands, what comes next, what is still owed), replaced at each session, never added to: read whole at each resumption, a note that grows by a section a session costs more each time. The commands, the tools and the pitfalls go in a note of their own, read when needed; the history stays in `roadmap.md`, its archive and Git. The scripts written again at each session (the checks) are kept in `outputs/`.
+- Claude Code's note of the state of the session, in its memory, holds the current state only (where the work stands, what comes next, what is still owed), replaced at each session, never added to: read whole at each resumption, a note that grows by a section a session costs more each time. The commands, the tools and the pitfalls go in a note of their own, read when needed; the history stays in `roadmap.md`, its archive and Git. The check scripts written again at each session are kept in `outputs/`.
 
 ## Connectors
 
@@ -60,7 +59,7 @@
 Two folders are the exchange area between the owner and Claude Code. They are ignored by Git, except their `.gitkeep`, and hold only temporary files.
 
 - `inputs/`: what the owner gives for context: screenshots, examples, references, copied texts. Read them when the owner points to them; never commit, move or delete them unless asked.
-- `outputs/`: what Claude Code produces for the owner: reports, code review notes, screenshots to compare styles. Name them `<YYYY-MM-DD>-<subject>.<ext>` when they are meant to be kept for a while. Claude Code's own checks (wireframe previews, test screenshots) stay in its scratchpad, never in `outputs/`, so that the owner doesn't take them for the deliverable. At the end of a numbered step (not of a sub-step), propose to tidy both folders (`tidy-io-folders` skill), and run it on the owner's word.
+- `outputs/`: what Claude Code produces for the owner: reports, code review notes, screenshots to compare styles. Name them `<YYYY-MM-DD>-<subject>.<ext>` when they are meant to be kept for a while. Claude Code's own check results (wireframe previews, test screenshots) stay in its scratchpad, never in `outputs/`, so that the owner doesn't take them for the deliverable. At the end of a numbered step (not of a sub-step), propose to tidy both folders (`tidy-io-folders` skill), and run it on the owner's word.
 - Anything meant to last goes elsewhere and is committed: documentation in `docs/`, images used by the application in `assets/`, test data next to the tests.
 - The guides of the tests by hand (step by step, a blank results table, a free test last) go in `docs/tests/linux/`, `docs/tests/windows/` or `docs/tests/macos/`, named by feature (e.g. `docs/tests/linux/settings-saved.md`) and listed in `docs/tests/README.md`, in the pull request of the step they test: they are run again before a release. They stay blank templates: their results come back in the conversation or the pull request. Write them with the `hand-test-guides` skill.
 
@@ -100,6 +99,7 @@ Two folders are the exchange area between the owner and Claude Code. They are ig
 - When several pull requests are open anyway, resolve their conflicts before the owner sees them: as soon as the owner says a pull request is merged, rebase the others on `main` (`git rebase origin/main`, then `git push --force-with-lease`), run the checks again, and tell the owner when each one is ready to merge.
 - Name branches `<type>/<short-description>` in kebab-case, using the commit types below (e.g. `feat/json-output`, `fix/config-path`), or `explore/` for an exploration.
 - Work on the branch in the main project folder, which the owner has open in VS Code: a worktree outside it is invisible to them. Only when the owner may be testing another branch there (for example with `cargo run`), ask, and if so work in a separate Git worktree outside the project (`git worktree add <directory> -b <branch> origin/main`), give its exact path, and remove it with `git worktree remove <directory>` once the work is pushed.
+- When a tool (such as Orca) starts the session in a worktree it created, work in that worktree and don't move to the main project folder, which the owner or another session may be using; rename its branch to `<type>/<short-description>` (`git branch -m <new-name>`) before the first push, since the tool names it after itself and the branch must follow the naming rule above.
 
 ## Commit messages
 
@@ -161,7 +161,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - A feature that depends on the desktop (a window over another one, the focus, the pointer) is checked in each setup the users have (one screen and two, each display mode), and a small probe of the real desktop (the active window read, a grab tried) settles a cause before any fix is coded.
 - `unsafe` code is forbidden and Clippy pedantic lints are enabled (see `[lints]` in `Cargo.toml`).
 - `rust-version` in `Cargo.toml` is the minimum Rust version: CI also builds with it. Raise it when a dependency or a language feature needs a newer Rust.
-- Once the tests of a module run past a few hundred lines, move them to a file of their own, `<module>/tests.rs` (`src/session.rs` ends with `#[cfg(test)] mod tests;`, its tests in `src/session/tests.rs`), so that reading the code doesn't read its tests too; as a child module, they still reach its private items (`use super::*;`). The paths of `include_str!` are then one `../` deeper.
+- Once the tests of a module run past a few hundred lines, move them to a file of their own, `<module>/tests.rs` (`src/settings.rs` ends with `#[cfg(test)] mod tests;`, its tests in `src/settings/tests.rs`), so that reading the code doesn't read its tests too; as a child module, they still reach its private items (`use super::*;`). The paths of `include_str!` are then one `../` deeper.
 
 ## Releases
 
