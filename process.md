@@ -38,7 +38,7 @@ At the start of each step, Claude Code says which tools the change needs, and wh
 | A touch to the system (a global hotkey, the clipboard, a window over another program) | Specifications, a probe, build, a guide of the test by hand. |
 | A new application, a redesign | Every tool, in order. |
 
-Only when it helps, a step is split into sub-steps, one pull request each, each one coherent and tested on its own: a step that needs several tools, or more than one review (for example 4a (specifications and wireframe of a new window), 4b (its mock-up) and 4c (its build)). A small step stays whole, since each pull request also costs a review, the checks and an archive.
+Only when it helps, a step is split into sub-steps, one pull request each, each one coherent and tested on its own: a step that needs several tools, or more than one review (for example 4a (specifications and wireframe of a new window), 4b (its mock-up) and 4c (its build)), or more than about 30 minutes of work. How finely is the rule of `CLAUDE.md` (Specifications and roadmap), which is finer than this one: a sub-step of about 30 minutes, its commits listed before any code, four at most. A small step stays whole, since each pull request also costs a review, the checks and an archive.
 When a step turns out larger than sized, stop and size it again with the owner rather than stretching the pull request.
 
 ## The backlog
@@ -80,7 +80,7 @@ Each tool has a **done when**: a list of facts anyone can check, not an impressi
 | [Structure](#structure) | The windows, their panels or the settings change | The structure in Excalidraw, written in `specs.md` | The owner has moved the cards and chosen a lead; the parking area is empty (every item placed or sent to the backlog); the chosen lead is in `specs.md`. |
 | [Wireframes](#wireframes) | A window or a panel | `docs/wireframes/*.excalidraw` | The owner has approved every window at its smallest size and at its default one (and a wide one if it can be resized), with its title bar, its empty, loading and error states, and the longest language. |
 | [Mock-up](#mock-up) | Any visible change | `docs/mockups/*.html` | Every scenario and state of the specifications is shown at the default size of the window and at the owner's, in each language and each theme the application has; no open decision is left on the page; the owner has chosen. |
-| [Design system](#design-system) | At the end of a mock-up, a new token | Visual style section of `specs.md` | Every color, size, font and icon of the mock-up is a named token; the mock-up uses only these tokens; the fonts and images have their license. |
+| [Design system](#design-system) | At the end of a mock-up, a new token | `docs/branding.md` | Every color, size, font and icon of the mock-up is a named token; the mock-up uses only these tokens; the fonts and images have their license. |
 | [Build](#build) | Always | One pull request per step | The checks and the CI are green; the acceptance scenarios of the step pass as tests, or are a guide of the test by hand when they need the system; the review notes the owner chose are applied; `specs.md` matches the behavior; the owner has tried it (on every target system for a step that touches the system); the step's box of `roadmap.md` is checked and the pull request merged. |
 | [Release](#release) | The end of a cycle, a patch of fixes | Version tag, GitHub release | The version follows the rules of [Release](#release); the archives and `SHA256SUMS.txt` are published; one archive downloaded from the release opens its window, in the language of the system, on each system the owner has; the README explains how to install and use it. |
 | [Retrospective](#retrospective) | The end of a cycle, or a tool that went badly | Changes to this file, the templates and the backlog | The success criteria of the version are checked one by one; the planned and actual pull requests are compared; the backlog is sorted; each lesson of `docs/lessons.md` is sorted where it applies (this file, `CLAUDE.md`, the skills, the agents, the templates) or dropped. |
@@ -189,7 +189,7 @@ Three skills (`~/.claude/skills/`) carry out this phase, one job each: `html-moc
 
 Goal: write down the visual choices once, so that the application and its future windows stay consistent.
 
-Write them in the visual style section of `specs.md` (or in `docs/design-system.md` when they grow), as named tokens:
+Write them in `docs/branding.md`, next to the decisions they come from (`mockup-decisions` skill), as named tokens; the visual style section of `specs.md` links to it:
 
 - **Colors**: background, bands or panels, borders, text, weak text, the main action, warning, error, success; the colors of the domain (e.g. item rarities). Each color carries a meaning; a meaning is never carried by color alone (a word or an icon goes with it); each theme of the application has its value.
 - **Sizes**, in logical pixels: the smallest and default size of the window, the spacing scale, the radius, the heights of a row and of a button, the widths at which the layout changes, and what is cut first (with `…`) when the window is narrow.
@@ -217,7 +217,7 @@ What the tests cover, at least:
 
 - Every acceptance scenario of `specs.md` touched by the step, as a test of the state the window draws (what it shows, what a click changes), with the logic apart from egui, so that a test never needs a window.
 - The rules of [Desktop conventions](#desktop-conventions) that the step touches: the settings written atomically and read back, a value that can't be read taking its default, every message present in every language (the test of `src/i18n.rs`).
-- What needs the system or a real service (a hotkey, the clipboard, the focus, the window over another program): a guide of the test by hand in `docs/tests/linux/` or `docs/tests/windows/` (`hand-test-guides` skill), run again before each release.
+- What needs the system or a real service (a hotkey, the clipboard, the focus, the window over another program): a guide of the test by hand in `docs/tests/linux/`, `docs/tests/windows/` or `docs/tests/macos/` (`hand-test-guides` skill), run again before each release.
 - A visual change: a few screenshots of the window concerned (`egui-screenshots` skill), compared with the mock-up, then deleted.
 - A requirement of speed written in `specs.md` is measured on its volume of data before the step is done, not after the release.
 
@@ -226,7 +226,7 @@ What the tests cover, at least:
 1. Executable name, the icon of the window and of the executable, README (how to install, how to use it, what it calls on the network and its risks, per system).
 2. Choose the version ([Semantic Versioning](https://semver.org/)): **patch** for fixes only; **minor** for a new window, setting or feature that changes nothing existing; **major** (or minor before 1.0) for a breaking change: a settings file that must be migrated, a setting removed, a file moved or a hotkey changed by default. The `!` commits of the cycle (Conventional Commits) point to the breaking changes.
 3. Before the first release, a **refactoring pass over the whole repository, area by area** (a step of `roadmap.md`; `refactoring-pass` skill): `code-reviewer` in its area mode, one pass per area at once, each told what the others read and given the results of Clippy and of the tests run once before them; then a plan sorted by the consequence of each finding, the tests first, the moves then one commit per improvement, and reviews until no high nor medium finding is left. Then one pass before each minor version, on the code changed since the last. On rust-exile-market it found what the reviews of the branches couldn't (a rule that held on one path of three, tests that no longer tested what their name said) and was worth four pull requests.
-4. Follow `docs/releases.md`: the security audit (`security-auditor`), the Dependabot pull requests reviewed (`dependency-reviewer`), the guides of `docs/tests/` run again, the notes of the version, a build by hand of every system, then the tag.
+4. Follow `docs/releases.md`: the security audit (`security-auditor`), the guides of `docs/tests/` run again, the notes of the version, a build by hand of every system, then the tag.
 5. Reread the release notes on GitHub: a short summary at the top for the users, and the breaking changes, with what to do, first.
 6. Download one archive from the release, check it against `SHA256SUMS.txt`, and open it on each system the owner has: the window opens, in the language of the system, with its icon, and its log names the version. The release is what the users get, not the build of the owner's machine.
 7. Commitments to third parties (e.g. tell a data provider once the releases reach a number of downloads).
@@ -281,7 +281,7 @@ The traps of the tools and of the environment met on the previous projects, with
 
 | Project | Pitfall and fix |
 |---|---|
-| rust-exile-market | A Flatpak browser only receives the opened file: serve the repository with `python3 -m http.server`. |
+| rust-exile-market | A Flatpak browser only receives the opened file: serve the mock-up with `python3 docs/mockups/serve.py <port>`, without cache, on the port of the project ([Mock-up](#mock-up)). |
 | rust-exile-market | In the VS Code Flatpak, `~/.cargo/bin` is not on the `PATH` of the terminal: prepend it. |
 | rust-exile-market | On a free GitHub account, rulesets only protect public repositories. |
 | rust-exile-market | The VS Code Excalidraw extension neither autosaves nor reloads a file changed on disk: save, close, reopen. |
