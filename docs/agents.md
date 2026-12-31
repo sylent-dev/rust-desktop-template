@@ -2,7 +2,7 @@
 
 The facts of this project that the shared review agents read: their method and the rules of each ecosystem live in [claude-skills](https://github.com/sylent-dev/claude-skills), installed in `~/.claude/agents/` and `~/.claude/agent-references/`. One `##` section per topic: an agent runs `grep -n '^## ' docs/agents.md`, then reads only its sections, and applies its generic rule when one is missing. When a fact here contradicts a rule of an ecosystem file, this file wins.
 
-A fact already written elsewhere is referred to, not copied. Sections read so far: `dependency-reviewer` reads Project, Stack, Reviewed files, Read when and Dependencies.
+A fact already written elsewhere is referred to, not copied. Sections read so far: `dependency-reviewer` reads Project, Stack, Reviewed files, Read when and Dependencies; `code-reviewer` reads Project, Stack, Reviewed files, Read when and Code review.
 
 The sections below describe the template; a new project replaces the placeholders (`<…>`) with its own facts as they become known, and keeps the others true when it adds a dependency, a workflow or a check.
 
@@ -19,6 +19,14 @@ The sections below describe the template; a new project replaces the placeholder
 ## Reviewed files
 
 `src/` (with its tests), `Cargo.toml`, `rust-toolchain.toml`, `deny.toml`, `about.toml`, `.github/` (`CLAUDE.md`, Code review).
+
+## Code review
+
+- Checks: `cargo clippy --workspace --all-targets --all-features -- -D warnings` and `cargo test --workspace --all-features`.
+- Critical code: <what a quiet mistake would cost most, named with its modules>; in every project, the guardrails of an external service, the matching of outside data and what installs code on the user's machine (`CLAUDE.md`, Code review).
+- The recorded numbers of the ignored tests of measures, and the files a tool of the project generates, stay the same in a refactoring.
+- Code of one system: `scripts/clippy-windows.sh` and `scripts/clippy-macos.sh` lint it from Linux; the tests of the CI run on Linux only.
+- Texts: in `locales/`, with the same variables in every language.
 
 ## Read when
 
